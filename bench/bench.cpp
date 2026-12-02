@@ -54,6 +54,7 @@ typedef struct {
     bool force_asc;
     bool as_int;
     int trie_count;
+    bool split_tails;
     std::string other_opts;
 } build_opts;
 
@@ -385,11 +386,17 @@ std::unique_ptr<trie_t> build(std::vector<std::string>& keys, build_opts& opts) 
     bldr_opts.max_inner_tries = opts.trie_count - 1;
     bldr_opts.max_groups = 1;
     bldr_opts.partial_sfx_coding = false;
+    if (opts.split_tails)
+        bldr_opts.split_tails_method = 1;
 #ifdef USE_MADRAS_BLK
     // madras_blk: block index for the keys. The index is loaded into
     // memory below, so no block cache (blk_cache) is set: blocks are read
     // in place, as madras reads its trie.
     bldr_opts.index_type = MDX_INDEX_MADRAS_BLK;
+    // -o e: tails e coded (2 byte tails inline), no inner tries; needs
+    // madras_core's blk-e-tails branch
+    // if (opts.other_opts == "e")
+    //     bldr_opts.blk_tails = MDX_BLK_TAILS_E;
 #endif
     madras::dv1::builder trie_bldr(TMP_INDEX_FILENAME, "kv_table,Key", 1, "t", "u", "0",
                 0, 1, &bldr_opts);
@@ -712,6 +719,7 @@ cmd_line_parser::parser make_parser(int argc, char** argv) {
     p.add("svint_encoding", "In -i mode, encode integers with variable-length svint60 "
           "instead of the fixed 8-byte sortable encoding? (default=false)", "-v", false);
     p.add("trie_count", "Compression level? (default=1)", "-d", false);
+    p.add("split_tails", "Split tails (madras)? (default=false)", "-t", false);
     p.add("other_opts", "Other options? (default=empty)", "-o", false);
     return p;
 }
@@ -735,12 +743,14 @@ int main(int argc, char* argv[]) {
     const auto as_int = p.get<bool>("assume_int", false);
     g_use_svint_encoding = p.get<bool>("svint_encoding", false);
     const auto trie_count = p.get<int>("trie_count", 1);
+    const auto split_tails = p.get<bool>("split_tails", false);
     const auto other_opts = p.get<std::string>("other_opts");
 
     build_opts opts;
     opts.force_asc = force_asc;
     opts.as_int = as_int;
     opts.trie_count = trie_count;
+    opts.split_tails = split_tails;
     opts.other_opts = other_opts;
 
     auto keys = load_strings(input_keys, to_unique);
@@ -772,6 +782,7 @@ int main(int argc, char* argv[]) {
 #endif
 #ifdef USE_MADRAS
 #ifdef USE_MADRAS_BLK
+    // with blk-e-tails: other_opts == "e" ? "MADRAS_BLK_E" : "MADRAS_BLK"
     main_template<trie_t>("MADRAS_BLK", keys, queries, true, opts);
 #else
     main_template<trie_t>("MADRAS", keys, queries, true, opts);

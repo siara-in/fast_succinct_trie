@@ -16,9 +16,6 @@
 [submodule "bench/array-hash"]
 	path = bench/array-hash
 	url = https://github.com/Tessil/array-hash.git
-[submodule "bench/madras_sorcery_core"]
-	path = bench/madras_sorcery_core
-	url = https://github.com/siara-in/madras_sorcery_core.git
 [submodule "bench/libart"]
 	path = bench/libart
 	url = http://github.com/siara-cc/libart
@@ -28,3 +25,6 @@
 [submodule "bench/CoCo-trie"]
 	path = bench/CoCo-trie
 	url = https://github.com/aboffa/CoCo-trie
+[submodule "bench/madras_core"]
+	path = bench/madras_core
+	url = https://github.com/siara-in/madras_core.git

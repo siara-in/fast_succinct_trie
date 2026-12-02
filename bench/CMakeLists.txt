@@ -63,7 +63,7 @@ file(GLOB_RECURSE MARISA_SOURCES "${MARISA_SOURCE_DIR}/lib/*/*.cc")
 add_executable(bench_marisa bench.cpp ${MARISA_SOURCES})
 set_target_properties(bench_marisa PROPERTIES COMPILE_DEFINITIONS "USE_MARISA")
 
-set(MADRAS_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/madras_sorcery_core)
+set(MADRAS_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/madras_core)
 if (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-unused-function -mpopcnt -mbmi2")
 else ()
