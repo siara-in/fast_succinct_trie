@@ -379,6 +379,7 @@ using trie_t = madras::dv1::static_table_map;
 template <>
 std::unique_ptr<trie_t> build(std::vector<std::string>& keys, build_opts& opts) {
     madras::dv1::bldr_options bldr_opts = madras::dv1::dflt_opts;
+    bldr_opts.sort_nodes_on_freq = true;  // nodes in frequency order unless -a
     if (opts.force_asc) {
         bldr_opts.leap_frog = true;
         bldr_opts.sort_nodes_on_freq = false;
